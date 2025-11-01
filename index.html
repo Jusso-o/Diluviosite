@@ -1,0 +1,168 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <link rel="stylesheet" href="style.css" />
+    <title>Document</title>
+  </head>
+  <body>
+    <form action="text" class="info" onkeydown="return event.key != 'Enter';">
+      <label for="player">Jogador</label>
+      <input type="text" />
+      <label for="perso">Personagem</label>
+      <input type="text" />
+      <label for="xp">XP</label>
+      <input type="number" />
+      <label for="Pont" id="pontos">Pontos</label>
+      <input type="number" />
+      <label for="vida">PV</label>
+      <input type="number" />
+      <label for="pm">PM</label>
+      <input type="number" />
+    </form>
+    <div>
+      <img src="" alt="" />
+    </div>
+    <form action="text" class="info" onkeydown="return event.key != 'Enter';">
+      <label for="poder">Poder</label>
+      <input type="number" />
+      <label for="hab">Habilidade</label>
+      <input type="number" />
+      <label for="resis">Resistencia</label>
+      <input type="number" />
+    </form>
+    <br /><br />
+    <div>
+      <label for="race">Raça</label>
+      <select name="raca_arquetipo" id="raca_arquetipo" required>
+        <option value="">-- Selecione --</option>
+        <option value="humano">Humano (0 Pontos)</option>
+        <option value="anao">Anão (1 Ponto)</option>
+        <option value="elfo">Elfo (1 Ponto)</option>
+        <option value="goblin">Goblin (1 Ponto)</option>
+        <option value="abissal">Abissal (Meio-Demônio)</option>
+        <option value="alien">Alien</option>
+        <option value="anfibio">Anfíbio (Tritão/Sereia)</option>
+        <option value="celestial">Celestial (Aggelus)</option>
+        <option value="centauro">Centauro</option>
+        <option value="ciborgue">Ciborgue</option>
+        <option value="construto">Construto (Golem)</option>
+        <option value="darlan">Darlan</option>
+        <option value="fada">Fada (Sílfide)</option>
+        <option value="fantasma">Fantasma</option>
+        <option value="minotauro">Minotauro</option>
+        <option value="ogro">Ogro</option>
+        <option value="sauro">Sauro (Troglodita)</option>
+        <option value="vampiro">Vampiro</option>
+        <option value="outros">Outro Arquétipo/Raça (Verificar Manual)</option>
+      </select>
+      </div>
+
+      <label for="tecm">Tecnica comum</label>
+      <input type="number" />
+      <label for="tecl">Tecnicas lendarias</label>
+      <input type="number" />
+      <br /><br />
+      <div>
+        <textarea>Coloque suas tecnicas aqui! </textarea>
+      </div>
+      <div>
+        <h2>Vantagens e desvantagens</h2>
+        <textarea>Vantagens</textarea>
+        <textarea>Desvantagem</textarea>
+      </div>
+
+      <form>
+        <h3>Seleção de Perícias (1 Ponto Cada)</h3>
+
+        <input type="checkbox" id="luta" name="pericia" value="Luta" />
+        <label for="luta">Luta (P/H)</label><br />
+
+        <input type="checkbox" id="pontaria" name="pericia" value="Pontaria" />
+        <label for="pontaria">Pontaria (H)</label><br />
+
+        <input type="checkbox" id="destreza" name="pericia" value="Destreza" />
+        <label for="destreza">Destreza (H)</label><br />
+
+        <input type="checkbox" id="esportes" name="pericia" value="Esportes" />
+        <label for="esportes">Esportes (P)</label><br />
+
+        <input type="checkbox" id="carisma" name="pericia" value="Carisma" />
+        <label for="carisma">Carisma (P)</label><br />
+
+        <input
+          type="checkbox"
+          id="diplomacia"
+          name="pericia"
+          value="Diplomacia"
+        />
+        <label for="diplomacia">Diplomacia (P)</label><br />
+
+        <input
+          type="checkbox"
+          id="enganacao"
+          name="pericia"
+          value="Enganação"
+        />
+        <label for="enganacao">Enganação (H)</label><br />
+
+        <input type="checkbox" id="artes" name="pericia" value="Artes" />
+        <label for="artes">Artes (H)</label><br />
+
+        <input type="checkbox" id="mistica" name="pericia" value="Mística" />
+        <label for="mistica">Mística (H)</label><br />
+
+        <input
+          type="checkbox"
+          id="percepcao"
+          name="pericia"
+          value="Percepção"
+        />
+        <label for="percepcao">Percepção (H)</label><br />
+
+        <input
+          type="checkbox"
+          id="investigacao"
+          name="pericia"
+          value="Investigação"
+        />
+        <label for="investigacao">Investigação (H)</label><br />
+
+        <input
+          type="checkbox"
+          id="furtividade"
+          name="pericia"
+          value="Furtividade"
+        />
+        <label for="furtividade">Furtividade (H)</label><br />
+
+        <input
+          type="checkbox"
+          id="sobrevivencia"
+          name="pericia"
+          value="Sobrevivência"
+        />
+        <label for="sobrevivencia">Sobrevivência (R)</label><br />
+
+        <input type="checkbox" id="maquinas" name="pericia" value="Máquinas" />
+        <label for="maquinas">Máquinas (H)</label><br />
+
+        <input
+          type="checkbox"
+          id="pilotagem"
+          name="pericia"
+          value="Pilotagem"
+        />
+        <label for="pilotagem">Pilotagem (H)</label><br />
+
+        <input type="checkbox" id="cura" name="pericia" value="Cura" />
+        <label for="cura">Cura (H)</label><br />
+
+        <input type="checkbox" id="vontade" name="pericia" value="Vontade" />
+        <label for="vontade">Vontade (R)</label><br />
+      </form>
+    </div>
+  </body>
+  <script src="script.js"></script>
+</html>
