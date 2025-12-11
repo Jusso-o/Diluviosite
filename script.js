@@ -1,38 +1,45 @@
-// script.js - Lógica 3D&T Victory com Ajuste, Botão de Cura Max e Imagem
+// script.js - Lógica 3D&T Victory Completa e Corrigida
 
-// === Variável Global para a Base de Pontos ===
-let PONTOS_INICIAIS = 10; // Mantém o valor inicial padrão (10)
 const NOME_STORAGE = 'ficha3DTVictoryData'; 
 
 // === 1. VARIÁVEIS DE CONFIGURAÇÃO E REFERÊNCIAS DOM ===
 const CUSTO_TECNICA_COMUM = 1;
 const CUSTO_TECNICA_LENDARIA = 2;
 
-const inputPontos = document.getElementById('input_pontos');
-const inputPoder = document.getElementById('input_poder');
-const inputHabilidade = document.getElementById('input_hab');
-const inputResistencia = document.getElementById('input_resis');
+// Função para garantir que o elemento exista antes de tentar referenciá-lo
+const getElement = (id) => document.getElementById(id);
 
-// Imagem
-const imgPersonagemDisplay = document.getElementById('imagem_personagem_display');
+// Referências de Atributos
+const inputPoder = getElement('input_poder');
+const inputHabilidade = getElement('input_hab');
+const inputResistencia = getElement('input_resis');
 
-// RECURSOS PV/PM
-const displayPV = document.getElementById('display_pv');
-const displayPM = document.getElementById('display_pm');
-const inputPVAtual = document.getElementById('input_pv_atual');
-const inputPMAtual = document.getElementById('input_pm_atual');
+// Referências de Pontuação
+const inputPontosBase = getElement('input_pontos_base'); // Pontos Totais (EDITÁVEL)
+const inputPontos = getElement('input_pontos'); // Pontos Restantes (DISPLAY)
+const inputXP = getElement('input_xp'); // XP (APENAS REGISTRO)
 
-// CAMPOS DE AJUSTE
-const inputAjustePV = document.getElementById('input_ajuste_pv');
-const inputAjustePM = document.getElementById('input_ajuste_pm');
+// IMAGEM
+const imgPersonagemDisplay = getElement('imagem_personagem_display'); 
+
+// RECURSOS PV/PM/PA
+const displayPV = getElement('display_pv');
+const displayPM = getElement('display_pm');
+const displayPA = getElement('display_pa');
+const inputPVAtual = getElement('input_pv_atual');
+const inputPMAtual = getElement('input_pm_atual');
+const inputPAAtual = getElement('input_pa_atual');
+const inputAjustePV = getElement('input_ajuste_pv');
+const inputAjustePM = getElement('input_ajuste_pm');
+const inputAjustePA = getElement('input_ajuste_pa'); 
 
 // Outros Custos
 const checkboxesPericias = document.querySelectorAll('input[name="pericias"]'); 
-const selectRaca = document.getElementById('raca_arquetipo');
-const inputTecComum = document.getElementById('input_tec_comum');
-const inputTecLendaria = document.getElementById('input_tec_lendaria');
-const inputCustoVantagens = document.getElementById('input_custo_vantagens');
-const inputCustoDesvantagens = document.getElementById('input_custo_desvantagens');
+const selectRaca = getElement('raca_arquetipo');
+const inputTecComum = getElement('input_tec_comum');
+const inputTecLendaria = getElement('input_tec_lendaria');
+const inputCustoVantagens = getElement('input_custo_vantagens');
+const inputCustoDesvantagens = getElement('input_custo_desvantagens');
 const allInputs = document.querySelectorAll('#fichaForm input, #fichaForm select, #fichaForm textarea');
 
 
@@ -45,30 +52,45 @@ function calcularCustoAtributo(nivel) {
     return 5 + (nivel - 5) * 2;
 }
 
+// === FUNÇÃO CORRIGIDA NA SEÇÃO 2 ===
+
 function obterCustoArquetipo(valorRaca) {
+    
+    // CORREÇÃO: Se o valor da raça for nulo ou vazio (estado inicial do select), o custo é 0.
+    if (!valorRaca) {
+        return 0; 
+    }
+    
     switch (valorRaca) {
         case 'centauro': case 'ciborgue': case 'construto': 
         case 'minotauro': case 'ogro': return 2;
         case 'humano': case 'outros': return 0;
-        default: return 1;
+        default: return 1; // Custo padrão para raças de 1 ponto não listadas explicitamente
     }
 }
+// ... restante do script.js
 
 function calcularValoresMaximos() {
     const R = parseValue(inputResistencia);
     const H = parseValue(inputHabilidade);
+    
     const pvMax = R * 5; 
     const pmMax = H * 5; 
+    const paMax = H; 
 
-    displayPV.value = `${pvMax}`; 
-    displayPM.value = `${pmMax}`;
+    // Atualiza os displays de máximo
+    if (displayPV) displayPV.value = `${pvMax}`; 
+    if (displayPM) displayPM.value = `${pmMax}`;
+    if (displayPA) displayPA.value = `${paMax}`; 
     
     let pvAtual = parseValue(inputPVAtual);
     let pmAtual = parseValue(inputPMAtual);
-    
-    // Garante que o valor atual não exceda o novo Máximo
-    inputPVAtual.value = Math.max(0, Math.min(pvAtual, pvMax));
-    inputPMAtual.value = Math.max(0, Math.min(pmAtual, pmMax));
+    let paAtual = parseValue(inputPAAtual);
+
+    // Limita os valores atuais aos máximos
+    if (inputPVAtual) inputPVAtual.value = Math.max(0, Math.min(pvAtual, pvMax));
+    if (inputPMAtual) inputPMAtual.value = Math.max(0, Math.min(pmAtual, pmMax));
+    if (inputPAAtual) inputPAAtual.value = Math.max(0, Math.min(paAtual, paMax)); 
 }
 
 function calcularCustoGasto() {
@@ -90,40 +112,64 @@ function calcularCustoGasto() {
     return custoTotal;
 }
 
-/** 🚨 FUNÇÃO CORRIGIDA 🚨 */
-function atualizarPontosRestantes() {
-    // Carrega o valor inicial de pontos que deve ser usado para o cálculo.
-    // Usamos o valor salvo no localStorage para garantir que XP/pontos extras sejam considerados.
-    const pontosIniciaisParaCalculo = parseValue(document.getElementById('input_xp').value) + PONTOS_INICIAIS; 
-
+/** Calcula Pontos Restantes usando o valor de Pontos Totais (input_pontos_base). */
+function atualizarPontos() {
+    const pontosTotais = parseValue(inputPontosBase); 
     const custoGasto = calcularCustoGasto();
-    const pontosRestantes = pontosIniciaisParaCalculo - custoGasto;
+    const pontosRestantes = pontosTotais - custoGasto;
 
-    // Se o usuário está focando no campo, não alteramos o valor do input
-    if (document.activeElement !== inputPontos) {
+    if (inputPontos) {
         inputPontos.value = pontosRestantes; 
-    }
 
-    const corFundo = pontosRestantes < 0 ? '#ffcccc' : '#ccffcc'; 
-    inputPontos.style.backgroundColor = corFundo;
-    inputPontos.style.color = 'black';
+        // Feedback Visual
+        if (pontosRestantes < 0) {
+            inputPontos.classList.add('ponto-negativo'); 
+        } else {
+            inputPontos.classList.remove('ponto-negativo');
+        }
+    }
+    
+    return { pontosTotais, custoGasto, pontosRestantes };
 }
 
-/** Função mestra que atualiza todos os dados da ficha e salva. */
-function atualizarFichaCompleta() {
+
+function atualizarFichaCompleta(campoAlterado = null) {
+    
     calcularValoresMaximos(); 
-    atualizarPontosRestantes();
+    
+    const { pontosTotais, custoGasto, pontosRestantes } = atualizarPontos();
+
+    // VALIDAÇÃO DE LIMITE 
+    if (pontosRestantes < 0 && campoAlterado) {
+        
+        const tipo = campoAlterado.type;
+        
+        if (tipo === 'number') {
+            campoAlterado.value = parseValue(campoAlterado) - 1; 
+        } else if (tipo === 'checkbox') {
+            campoAlterado.checked = false;
+        } else if (tipo === 'select-one') {
+            carregarFicha(); 
+        }
+
+        calcularValoresMaximos(); 
+        const novoRecalculo = atualizarPontos();
+        
+        alert(`Limite de pontos excedido! Custo total: ${novoRecalculo.custoGasto}. Pontos disponíveis: ${novoRecalculo.pontosTotais}. A última mudança foi desfeita.`);
+    }
+    
     salvarFicha();
 }
 
-// === 3. LÓGICA DE AJUSTE E RESTAURAÇÃO (Mantida) ===
+
+// === 3. LÓGICA DE AJUSTE E RESTAURAÇÃO (PV/PM/PA) ===
 
 function aplicarAjuste(inputAtual, inputAjuste, displayMax) {
     let valorAtual = parseValue(inputAtual);
     const valorAjuste = parseValue(inputAjuste); 
     const valorMax = parseValue(displayMax);
     
-    if (valorAjuste === 0) return; 
+    if (valorAjuste === 0 || !inputAtual) return; 
 
     valorAtual += valorAjuste;
     valorAtual = Math.max(0, Math.min(valorAtual, valorMax));
@@ -137,28 +183,41 @@ function aplicarAjuste(inputAtual, inputAjuste, displayMax) {
 window.aplicarAjustePV = function() {
     aplicarAjuste(inputPVAtual, inputAjustePV, displayPV);
 }
+window.restaurarPVMax = function() {
+    if (inputPVAtual && displayPV) inputPVAtual.value = parseValue(displayPV);
+    salvarFicha();
+}
 
 window.aplicarAjustePM = function() {
     aplicarAjuste(inputPMAtual, inputAjustePM, displayPM);
 }
-
-window.restaurarPVMax = function() {
-    const pvMax = parseValue(displayPV);
-    inputPVAtual.value = pvMax;
-    salvarFicha();
-}
-
 window.restaurarPMMax = function() {
-    const pmMax = parseValue(displayPM);
-    inputPMAtual.value = pmMax;
+    if (inputPMAtual && displayPM) inputPMAtual.value = parseValue(displayPM);
     salvarFicha();
 }
+
+window.aplicarAjustePA = function() {
+    aplicarAjuste(inputPAAtual, inputAjustePA, displayPA);
+}
+
+window.ganharPA = function() {
+    let valorAtual = parseValue(inputPAAtual);
+    const valorMax = parseValue(displayPA);
+    
+    if (inputPAAtual && valorAtual < valorMax) {
+        inputPAAtual.value = Math.min(valorAtual + 1, valorMax);
+        salvarFicha();
+    } else if (inputPAAtual) {
+        alert('PA Máximo (H) atingido!');
+    }
+}
+
 
 // === 4. LÓGICA DE IMAGEM E BASE64 ===
-
 window.previewImagem = function(event) {
     const file = event.target.files[0];
-    if (file) {
+    
+    if (file && imgPersonagemDisplay) { 
         const reader = new FileReader();
         reader.onload = function(e) {
             imgPersonagemDisplay.src = e.target.result;
@@ -170,10 +229,13 @@ window.previewImagem = function(event) {
 
 function carregarImagem() {
     const base64 = localStorage.getItem('imagemBase64');
-    if (base64) {
-        imgPersonagemDisplay.src = base64;
-    } else {
-        imgPersonagemDisplay.src = 'placeholder_imagem.png'; 
+    
+    if (imgPersonagemDisplay) {
+        if (base64) {
+            imgPersonagemDisplay.src = base64;
+        } else {
+            imgPersonagemDisplay.src = 'placeholder_imagem.png'; 
+        }
     }
 }
 
@@ -184,7 +246,7 @@ window.salvarFicha = function() {
     const dadosFicha = {};
     
     allInputs.forEach(element => {
-        if (element.id === 'input_ajuste_pv' || element.id === 'input_ajuste_pm' || element.type === 'file') {
+        if (element.id.startsWith('input_ajuste_') || element.type === 'file') {
             return;
         }
         
@@ -198,13 +260,12 @@ window.salvarFicha = function() {
     localStorage.setItem(NOME_STORAGE, JSON.stringify(dadosFicha));
 }
 
-/** Carrega os dados salvos do localStorage para a ficha. */
 function carregarFicha() {
     const dadosSalvos = localStorage.getItem(NOME_STORAGE);
     if (!dadosSalvos) {
-        // Inicialização padrão se não houver dados salvos
-        inputPVAtual.value = 0;
-        inputPMAtual.value = 0;
+        if (inputPVAtual) inputPVAtual.value = 0;
+        if (inputPMAtual) inputPMAtual.value = 0;
+        if (inputPAAtual) inputPAAtual.value = 0;
         return;
     }
 
@@ -213,7 +274,7 @@ function carregarFicha() {
     allInputs.forEach(element => {
         const id = element.id;
         
-        if (id === 'input_ajuste_pv' || id === 'input_ajuste_pm' || element.type === 'file') {
+        if (id.startsWith('input_ajuste_') || element.type === 'file') {
             return;
         }
         
@@ -244,71 +305,110 @@ function configurarTextareas() {
     textareas.forEach(textarea => {
         if (!textarea.hasAttribute('data-listener-active')) {
              textarea.addEventListener('input', () => {
-                autoResizeTextarea(textarea);
-                salvarFicha(); 
-            });
-            textarea.setAttribute('data-listener-active', 'true');
+                 autoResizeTextarea(textarea);
+                 salvarFicha(); 
+             });
+             textarea.setAttribute('data-listener-active', 'true');
         }
         autoResizeTextarea(textarea);
     });
 }
 
 
-// === 7. CONFIGURAÇÃO DE EVENT LISTENERS E INICIALIZAÇÃO ===
+// === 7. LÓGICA DE RESET COM CONFIRMAÇÃO (REVISADO) ===
+
+/**
+ * Pede confirmação ao usuário antes de resetar a ficha.
+ * Esta função deve ser chamada pelo botão no HTML: onclick="confirmarResetFicha()"
+ */
+window.confirmarResetFicha = function() {
+    // Confirmação clara
+    const confirmacao = confirm("ATENÇÃO: Você tem certeza que deseja APAGAR COMPLETAMENTE esta ficha? Todos os dados, incluindo a imagem, serão perdidos.");
+    
+    if (confirmacao) {
+        resetarFicha();
+    } else {
+        alert("Reset cancelado. Seus dados estão seguros.");
+    }
+}
+
+/**
+ * Executa o reset completo: limpa armazenamento local e força recarga.
+ */
+function resetarFicha() {
+    // 1. Limpa o Local Storage do personagem (dados do formulário)
+    localStorage.removeItem(NOME_STORAGE);
+    
+    // 2. Limpa o Local Storage da imagem
+    localStorage.removeItem('imagemBase64');
+    
+    // 3. Força a recarga da página. Isso limpa todos os campos, o estado JavaScript
+    //    e carrega os valores padrão do HTML novamente.
+    window.location.reload(true); // O 'true' força um recarregamento do cache (embora desnecessário em navegadores modernos)
+}
+
+
+// === 8. CONFIGURAÇÃO DE EVENT LISTENERS E INICIALIZAÇÃO ===
 
 function configurarListeners() {
     
     const camposImportantes = [
         inputPoder, inputHabilidade, inputResistencia, selectRaca, 
         inputTecComum, inputTecLendaria, inputCustoVantagens, inputCustoDesvantagens,
+        inputPontosBase 
     ];
 
-    camposImportantes.forEach(element => {
-        element.addEventListener('input', atualizarFichaCompleta);
-        element.addEventListener('change', atualizarFichaCompleta);
-    });
-    
-    // Listeners de Enter para aplicar ajuste
-    inputAjustePV.addEventListener('keydown', (event) => {
-        if (event.key === 'Enter') {
-            aplicarAjustePV();
-            event.preventDefault(); 
+    // Listeners para Campos Importantes e Checkboxes de Perícias
+    [...camposImportantes, ...checkboxesPericias].forEach(element => {
+        if (element) {
+            element.addEventListener('input', () => atualizarFichaCompleta(element));
+            element.addEventListener('change', () => atualizarFichaCompleta(element));
         }
     });
-    inputAjustePM.addEventListener('keydown', (event) => {
-        if (event.key === 'Enter') {
-            aplicarAjustePM();
-            event.preventDefault();
+    
+    // Listeners de Enter para ajuste de recursos (PV, PM, PA)
+    if (inputAjustePV) inputAjustePV.addEventListener('keydown', (event) => { if (event.key === 'Enter') { aplicarAjustePV(); event.preventDefault(); } });
+    if (inputAjustePM) inputAjustePM.addEventListener('keydown', (event) => { if (event.key === 'Enter') { aplicarAjustePM(); event.preventDefault(); } });
+    if (inputAjustePA) inputAjustePA.addEventListener('keydown', (event) => { if (event.key === 'Enter') { aplicarAjustePA(); event.preventDefault(); } });
+
+    // Listener para outros campos (XP, etc.) - Apenas salva
+    document.querySelectorAll('input[type="text"], input[type="number"]:not([id^="input_ajuste_"])').forEach(input => {
+        if (![...camposImportantes, inputPontos].includes(input) && input) {
+            input.addEventListener('input', salvarFicha);
         }
     });
 
-    // Checkboxes (afetam o custo)
-    checkboxesPericias.forEach(checkbox => {
-        checkbox.addEventListener('change', atualizarFichaCompleta);
-    });
-    
-    // Listener ESPECIAL para inputPontos e XP (afetam os pontos disponíveis)
-    inputPontos.addEventListener('input', atualizarFichaCompleta);
-    document.getElementById('input_xp').addEventListener('input', atualizarFichaCompleta);
-
-
-    // Listener para campos de texto (Nome do jogador, descrição, etc.)
-    document.querySelectorAll('input[type="text"]').forEach(input => {
-        input.addEventListener('input', salvarFicha);
-    });
-
-    // INICIALIZAÇÃO AJUSTADA
+    // INICIALIZAÇÃO 
     document.addEventListener('DOMContentLoaded', () => {
-        carregarImagem(); // 1. Carrega a imagem salva (Base64)
-        carregarFicha(); // 2. Carrega todos os valores salvos no DOM (incluindo o último valor de input_pontos)
-        
-        // 3. Recalcula (e salva) os valores com base nos dados carregados.
-        // O valor de 'input_pontos' que foi carregado é o PONTOS RESTANTES FINAL.
-        // A função atualizarPontosRestantes recalcula o PONTOS RESTANTES baseado no CUSTO
-        // e garante que o valor seja o mesmo, a menos que os atributos tenham sido alterados manualmente
-        // pelo usuário antes de recarregar.
+        carregarImagem(); 
+        carregarFicha(); 
         atualizarFichaCompleta(); 
     });
+}
+
+// === NOVA FUNÇÃO: SALVAR COMO PDF ===
+
+/**
+ * Salva a ficha em formato PDF (usando a função de impressão do navegador)
+ */
+window.salvarComoPDF = function() {
+    // 1. Oculta elementos que não devem aparecer no PDF (botões, campos de ajuste, etc.)
+    //    A maneira mais fácil de fazer isso é usando CSS Print Media Queries.
+    //    Vou apenas chamar a função de impressão e dar uma instrução sobre o CSS.
+    
+    // 2. Dispara a janela de impressão
+    window.print();
+    
+    // Nota: O CSS da sua página (index.css ou styles.css) deve ter uma seção
+    //       para ocultar os botões na impressão, como:
+    /*
+    @media print {
+        .btn-reset, .btn-pdf, .btn-upload, .grupo-ajuste {
+            display: none !important;
+        }
+        // ... (qualquer outro ajuste visual necessário para impressão)
+    }
+    */
 }
 
 configurarListeners();
